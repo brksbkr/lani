@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
-
 import argparse
 import ipaddress
+import socket
 
 
 def parse_network(value: str) -> ipaddress.IPv4Network:
@@ -22,6 +21,15 @@ def parse_network(value: str) -> ipaddress.IPv4Network:
     return network
 
 
+def check_port(host: str, port: int) -> bool:
+    """Return True if a TCP connection succeeds."""
+    try:
+        with socket.create_connection((host, port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Scan a local network and inventory reachable devices."
@@ -30,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "network",
         type=parse_network,
-        help="IPv4 network in CIDR notation, such as 192.168.122.0/24",
+        help="IPv4 network in CIDR notation, such as 192.168.88.0/24",
     )
 
     return parser
