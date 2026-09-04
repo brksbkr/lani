@@ -52,8 +52,17 @@ def main() -> int:
     print(f"Prefix length: /{args.network.prefixlen}")
     print(f"Possible host addresses: {args.network.num_addresses - 2}")
 
-    return 0
+    ports = [22, 80, 443]
 
+    for index, host in enumerate(args.network.hosts(), start=1):
+        for port in ports:
+            is_open = check_port(str(host), port)
+            print(f"{index}. {host} port {port} open: {is_open}")
+
+        if index ==3:
+            break
+
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())
