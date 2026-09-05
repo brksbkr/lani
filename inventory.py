@@ -54,13 +54,18 @@ def main() -> int:
 
     ports = [22, 80, 443]
 
-    for index, host in enumerate(args.network.hosts(), start=1):
-        for port in ports:
-            is_open = check_port(str(host), port)
-            print(f"{index}. {host} port {port} open: {is_open}")
+    for host in args.network.hosts():
+        open_ports =[]
 
-        if index ==3:
-            break
+        for port in ports:
+            if check_port(str(host), port):
+                open_ports.append(port)
+
+        if open_ports:
+            print(host)
+
+            for port in open_ports:
+                print(f" port {port} open")
 
     return 0
 
