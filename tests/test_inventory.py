@@ -2,8 +2,10 @@ import argparse
 import ipaddress
 import unittest
 from unittest.mock import patch
+import socket
 
 from inventory import check_port, parse_network
+import inventory
 
 class ParseNetworkTests(unittest.TestCase):
     def test_valid_ipv4_network(self) -> None:
@@ -50,3 +52,31 @@ class CheckPortTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ResolveHostnameTests(unittest.TestCase):
+
+    @patch("inventory.socket.gethostbyaddr")
+    def test_hostname_resolves(self, mock_lookup):
+        mock_lookup.return_value = ("router.local", [], ["192.168.88.1"])
+
+        result = inventory.resolve_hostname("192.168.88.1")
+
+        self.assertEqual(result, "router.local")
+
+    @patch("inventory.socket.gethostbyaddr")
+    def test_hostname_unavailable(self, mock_lookup):
+        mock_lookup.side_effect = socket.herror
+
+        result = inventory.resolve_hostname("192.168.88.1")
+
+        self.assertEqual(result, "Unknown")
+
+class CountHostsTests(unittest.TestCase):
+
+    def test_single_host(self):
+        network = inventory.parse_network("192.168.0.1/32")
+        self.assertEqual(inventory.count_hosts(network), 1)
+
+    def test_standard_subnet(self):
+        network = inventory.parse_network("192.168.88.0/24")
+        self.assertEqual(inventory.count_hosts(network), 254)

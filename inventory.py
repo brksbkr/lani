@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import argparse
 import ipaddress
 import socket
@@ -29,6 +30,17 @@ def check_port(host: str, port: int) -> bool:
     except OSError:
         return False
 
+def resolve_hostname(host:str)-> str:
+    """Return the hostname if available, otherwise Unknown"""
+    try:
+        hostname, _, _ = socket.gethostbyaddr(host)
+        return hostname
+    except (socket.herror, socket.gaierror, OSError):
+        return "Unknown"
+
+def count_hosts(network: ipaddress.IPv4Network) -> int:
+    """Return the number of usable host addresses"""
+    return sum(1 for _ in network.hosts())
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -50,7 +62,7 @@ def main() -> int:
 
     print(f"Network: {args.network}")
     print(f"Prefix length: /{args.network.prefixlen}")
-    print(f"Possible host addresses: {args.network.num_addresses - 2}")
+    print(f"Possible host addresses: {count_hosts(args.network)}")
 
     ports = [22, 80, 443]
 
@@ -62,7 +74,9 @@ def main() -> int:
                 open_ports.append(port)
 
         if open_ports:
-            print(host)
+            hostname = resolve_hostname(str(host))
+
+            print(f"{host} ({hostname})")
 
             for port in open_ports:
                 print(f" port {port} open")
