@@ -5,7 +5,7 @@
 ( o.o )
 ```
 
-A lightweight Python CLI for discovering devices on a local network, collecting device information, and tracking changes over time.
+A lightweight Python CLI for discovering devices on a local network, collecting device information, and tracking changes over time
 
 ## Current Features
 
@@ -66,7 +66,7 @@ lani diff -ds home
 lani history home
 ```
 
-These commands are in development.
+These commands are in development
 
 ## Tests
 
