@@ -1,6 +1,8 @@
 # lan-inventory (lani)
+```text
  /\_/\
 ( o.o )
+```
 
 Small Python command-line tool for scanning a local network and building a basic device inventory.
 
