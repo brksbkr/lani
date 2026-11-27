@@ -39,7 +39,7 @@ Possible host addresses: 254
 - JSON export
 - Historical comparisons to identify device and port changes
 - Detailed device information and basic network statistics
-- Simple terminal graphs (later)
+- Simple terminal graphs
 
 ### Planned CLI Examples
 
@@ -66,7 +66,7 @@ lani diff -ds home
 lani history home
 ```
 
-These commands are planned and are not implemented yet.
+These commands are in development.
 
 ## Tests
 
