@@ -74,15 +74,6 @@ These commands are planned and are not implemented yet.
 python -m unittest discover -s tests -v
 ```
 
-## Test Environment
-
-```text
-Network: 192.168.88.0/24
-Router: MikroTik hEX
-IP: 192.168.88.1
-Open TCP port: 22
-```
-
 ## Requirements
 
 - Python 3.10 or newer
