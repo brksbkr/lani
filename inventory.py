@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import ipaddress
 import socket
@@ -21,7 +21,6 @@ def parse_network(value: str) -> ipaddress.IPv4Network:
 
     return network
 
-
 def check_port(host: str, port: int) -> bool:
     """Return True if a TCP connection succeeds."""
     try:
@@ -42,6 +41,16 @@ def count_hosts(network: ipaddress.IPv4Network) -> int:
     """Return the number of usable host addresses"""
     return sum(1 for _ in network.hosts())
 
+def scan_host(host: str, ports: list[int]) -> tuple[str, list[int]]:
+    """Return a host and its open TCP ports."""
+    open_ports = []
+
+    for port in ports:
+        if check_port(host, port):
+            open_ports.append(port)
+
+    return host, open_ports
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Scan a local network and inventory reachable devices."
@@ -55,7 +64,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     return parser
 
-
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -66,20 +74,22 @@ def main() -> int:
 
     ports = [22, 80, 443]
 
-    for host in args.network.hosts():
-        open_ports =[]
+    hosts = [str(host) for host in args.network.hosts()]
 
-        for port in ports:
-            if check_port(str(host), port):
-                open_ports.append(port)
+    with ThreadPoolExecutor(max_workers=32) as executor:
+        results = executor.map(
+            lambda host: scan_host(host, ports),
+            hosts
+        )
 
-        if open_ports:
-            hostname = resolve_hostname(str(host))
+        for host, open_ports in results:
+            if open_ports:
+                hostname = resolve_hostname(host)
 
-            print(f"{host} ({hostname})")
+                print(f"{host} ({hostname})")
 
-            for port in open_ports:
-                print(f" port {port} open")
+                for port in open_ports:
+                    print(f" port {port} open")
 
     return 0
 
