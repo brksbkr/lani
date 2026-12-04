@@ -2,8 +2,8 @@
 
 ```text
 ╔════════════╗
-║    lani    ║
-╚════════════╝
+║    lani    ║ /)/)
+╚════════════╝( ._.)
 ```
 
 A lightweight Python CLI for discovering devices on a local network, collecting device information, and tracking changes over time
