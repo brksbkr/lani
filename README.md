@@ -1,8 +1,9 @@
 # lani (LAN Inventory)
 
 ```text
- /\_/\
-( o.o )
+╔════════════╗
+║    lani    ║
+╚════════════╝
 ```
 
 A lightweight Python CLI for discovering devices on a local network, collecting device information, and tracking changes over time
