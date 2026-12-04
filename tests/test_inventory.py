@@ -101,7 +101,7 @@ class ScanNetworkTests(unittest.TestCase):
 
     @patch("inventory.scan_host")
     def test_scan_network_finds_host(self, mock_scan_host):
-        network = ipaddress.ip_network("192.168.1.0/30")
+        network = ipaddress.IPv4Network("192.168.1.0/30")
 
         mock_scan_host.side_effect = [
             ("192.168.1.1", [22, 80]),
