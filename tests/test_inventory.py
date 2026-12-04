@@ -4,7 +4,7 @@ import ipaddress
 import unittest
 from unittest.mock import patch
 import socket
-from inventory import parse_network, check_port, resolve_hostname, count_hosts, scan_host
+from inventory import parse_network, check_port, resolve_hostname, count_hosts, scan_host, scan_network
 
 class ParseNetworkTests(unittest.TestCase):
     def test_valid_ipv4_network(self) -> None:
@@ -48,7 +48,6 @@ class CheckPortTests(unittest.TestCase):
     )
     def test_closed_port_returns_false(self, mock_connection):
         self.assertFalse(check_port("192.168.88.1", 22))
-
 
 class ResolveHostnameTests(unittest.TestCase):
 
@@ -97,6 +96,24 @@ class ScanHostTests(unittest.TestCase):
 
         self.assertEqual(host, "192.168.88.2")
         self.assertEqual(ports, [])
+
+class ScanNetworkTests(unittest.TestCase):
+
+    @patch("inventory.scan_host")
+    def test_scan_network_finds_host(self, mock_scan_host):
+        network = ipaddress.ip_network("192.168.1.0/30")
+
+        mock_scan_host.side_effect = [
+            ("192.168.1.1", [22, 80]),
+            ("192.168.1.2", []),
+        ]
+
+        results = scan_network(network, [22, 80])
+
+        self.assertEqual(
+            results,
+            [("192.168.1.1", [22, 80])]
+        )
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,6 @@ import argparse
 import ipaddress
 import socket
 
-
 def parse_network(value: str) -> ipaddress.IPv4Network:
     """Validate and return an IPv4 network."""
 
@@ -50,6 +49,26 @@ def scan_host(host: str, ports: list[int]) -> tuple[str, list[int]]:
             open_ports.append(port)
 
     return host, open_ports
+
+def scan_network(
+    network: ipaddress.IPv4Network,
+    ports: list[int]
+) -> list[tuple[str, list[int]]]:
+    """Scan a network and return hosts with open TCP ports"""
+
+    hosts = [str(host) for host in network.hosts()]
+
+    with ThreadPoolExecutor(max_workers=32) as executor:
+        results = executor.map(
+            lambda host: scan_host(host, ports),
+            hosts
+        )
+
+        return [
+            (host, open_ports)
+            for host, open_ports in results
+            if open_ports
+        ]
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
